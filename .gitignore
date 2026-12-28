@@ -21,3 +21,7 @@ build
 package-lock.json
 .env
 tests/.env.test
+test-results/
+playwright-report/
+blob-report/
+.playwright/
