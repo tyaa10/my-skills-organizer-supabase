@@ -1,0 +1,507 @@
+{
+  "title": "Fifty Nodes Template",
+  "description": "Valid template fixture with 50 nodes",
+  "nodes": [
+    {
+      "id": "node_01",
+      "title": "Node 01",
+      "type": "1",
+      "description": "Description for node 01",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 0
+    },
+    {
+      "id": "node_02",
+      "title": "Node 02",
+      "type": "1",
+      "description": "Description for node 02",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 120
+    },
+    {
+      "id": "node_03",
+      "title": "Node 03",
+      "type": "1",
+      "description": "Description for node 03",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 240
+    },
+    {
+      "id": "node_04",
+      "title": "Node 04",
+      "type": "1",
+      "description": "Description for node 04",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 360
+    },
+    {
+      "id": "node_05",
+      "title": "Node 05",
+      "type": "1",
+      "description": "Description for node 05",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 480
+    },
+    {
+      "id": "node_06",
+      "title": "Node 06",
+      "type": "1",
+      "description": "Description for node 06",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 600
+    },
+    {
+      "id": "node_07",
+      "title": "Node 07",
+      "type": "1",
+      "description": "Description for node 07",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 720
+    },
+    {
+      "id": "node_08",
+      "title": "Node 08",
+      "type": "1",
+      "description": "Description for node 08",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 840
+    },
+    {
+      "id": "node_09",
+      "title": "Node 09",
+      "type": "1",
+      "description": "Description for node 09",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 960
+    },
+    {
+      "id": "node_10",
+      "title": "Node 10",
+      "type": "1",
+      "description": "Description for node 10",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 1080
+    },
+    {
+      "id": "node_11",
+      "title": "Node 11",
+      "type": "1",
+      "description": "Description for node 11",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 0
+    },
+    {
+      "id": "node_12",
+      "title": "Node 12",
+      "type": "1",
+      "description": "Description for node 12",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 120
+    },
+    {
+      "id": "node_13",
+      "title": "Node 13",
+      "type": "1",
+      "description": "Description for node 13",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 240
+    },
+    {
+      "id": "node_14",
+      "title": "Node 14",
+      "type": "1",
+      "description": "Description for node 14",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 360
+    },
+    {
+      "id": "node_15",
+      "title": "Node 15",
+      "type": "1",
+      "description": "Description for node 15",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 480
+    },
+    {
+      "id": "node_16",
+      "title": "Node 16",
+      "type": "1",
+      "description": "Description for node 16",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 600
+    },
+    {
+      "id": "node_17",
+      "title": "Node 17",
+      "type": "1",
+      "description": "Description for node 17",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 720
+    },
+    {
+      "id": "node_18",
+      "title": "Node 18",
+      "type": "1",
+      "description": "Description for node 18",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 840
+    },
+    {
+      "id": "node_19",
+      "title": "Node 19",
+      "type": "1",
+      "description": "Description for node 19",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 960
+    },
+    {
+      "id": "node_20",
+      "title": "Node 20",
+      "type": "1",
+      "description": "Description for node 20",
+      "status": "1",
+      "radius": 50,
+      "top": 120,
+      "left": 1080
+    },
+    {
+      "id": "node_21",
+      "title": "Node 21",
+      "type": "1",
+      "description": "Description for node 21",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 0
+    },
+    {
+      "id": "node_22",
+      "title": "Node 22",
+      "type": "1",
+      "description": "Description for node 22",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 120
+    },
+    {
+      "id": "node_23",
+      "title": "Node 23",
+      "type": "1",
+      "description": "Description for node 23",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 240
+    },
+    {
+      "id": "node_24",
+      "title": "Node 24",
+      "type": "1",
+      "description": "Description for node 24",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 360
+    },
+    {
+      "id": "node_25",
+      "title": "Node 25",
+      "type": "1",
+      "description": "Description for node 25",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 480
+    },
+    {
+      "id": "node_26",
+      "title": "Node 26",
+      "type": "1",
+      "description": "Description for node 26",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 600
+    },
+    {
+      "id": "node_27",
+      "title": "Node 27",
+      "type": "1",
+      "description": "Description for node 27",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 720
+    },
+    {
+      "id": "node_28",
+      "title": "Node 28",
+      "type": "1",
+      "description": "Description for node 28",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 840
+    },
+    {
+      "id": "node_29",
+      "title": "Node 29",
+      "type": "1",
+      "description": "Description for node 29",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 960
+    },
+    {
+      "id": "node_30",
+      "title": "Node 30",
+      "type": "1",
+      "description": "Description for node 30",
+      "status": "1",
+      "radius": 50,
+      "top": 240,
+      "left": 1080
+    },
+    {
+      "id": "node_31",
+      "title": "Node 31",
+      "type": "1",
+      "description": "Description for node 31",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 0
+    },
+    {
+      "id": "node_32",
+      "title": "Node 32",
+      "type": "1",
+      "description": "Description for node 32",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 120
+    },
+    {
+      "id": "node_33",
+      "title": "Node 33",
+      "type": "1",
+      "description": "Description for node 33",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 240
+    },
+    {
+      "id": "node_34",
+      "title": "Node 34",
+      "type": "1",
+      "description": "Description for node 34",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 360
+    },
+    {
+      "id": "node_35",
+      "title": "Node 35",
+      "type": "1",
+      "description": "Description for node 35",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 480
+    },
+    {
+      "id": "node_36",
+      "title": "Node 36",
+      "type": "1",
+      "description": "Description for node 36",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 600
+    },
+    {
+      "id": "node_37",
+      "title": "Node 37",
+      "type": "1",
+      "description": "Description for node 37",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 720
+    },
+    {
+      "id": "node_38",
+      "title": "Node 38",
+      "type": "1",
+      "description": "Description for node 38",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 840
+    },
+    {
+      "id": "node_39",
+      "title": "Node 39",
+      "type": "1",
+      "description": "Description for node 39",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 960
+    },
+    {
+      "id": "node_40",
+      "title": "Node 40",
+      "type": "1",
+      "description": "Description for node 40",
+      "status": "1",
+      "radius": 50,
+      "top": 360,
+      "left": 1080
+    },
+    {
+      "id": "node_41",
+      "title": "Node 41",
+      "type": "1",
+      "description": "Description for node 41",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 0
+    },
+    {
+      "id": "node_42",
+      "title": "Node 42",
+      "type": "1",
+      "description": "Description for node 42",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 120
+    },
+    {
+      "id": "node_43",
+      "title": "Node 43",
+      "type": "1",
+      "description": "Description for node 43",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 240
+    },
+    {
+      "id": "node_44",
+      "title": "Node 44",
+      "type": "1",
+      "description": "Description for node 44",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 360
+    },
+    {
+      "id": "node_45",
+      "title": "Node 45",
+      "type": "1",
+      "description": "Description for node 45",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 480
+    },
+    {
+      "id": "node_46",
+      "title": "Node 46",
+      "type": "1",
+      "description": "Description for node 46",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 600
+    },
+    {
+      "id": "node_47",
+      "title": "Node 47",
+      "type": "1",
+      "description": "Description for node 47",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 720
+    },
+    {
+      "id": "node_48",
+      "title": "Node 48",
+      "type": "1",
+      "description": "Description for node 48",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 840
+    },
+    {
+      "id": "node_49",
+      "title": "Node 49",
+      "type": "1",
+      "description": "Description for node 49",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 960
+    },
+    {
+      "id": "node_50",
+      "title": "Node 50",
+      "type": "1",
+      "description": "Description for node 50",
+      "status": "1",
+      "radius": 50,
+      "top": 480,
+      "left": 1080
+    }
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Broken Template",
+  "description": "This JSON is syntactically broken",
+  "nodes": [
+    { "id": "node_1", "title": "First node" },
+}

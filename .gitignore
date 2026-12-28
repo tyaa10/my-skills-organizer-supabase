@@ -20,3 +20,4 @@ selenium-debug.log
 build
 package-lock.json
 .env
+tests/.env.test

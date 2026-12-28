@@ -1,0 +1,50 @@
+{
+  "title": "Template With Dependencies",
+  "description": "Three nodes with dependencies: from = dependent node, to = prerequisite",
+  "nodes": [
+    {
+      "id": "root",
+      "title": "Root prerequisite",
+      "type": "1",
+      "description": "No dependencies",
+      "status": "1",
+      "radius": 50,
+      "top": 0,
+      "left": 100
+    },
+    {
+      "id": "middle",
+      "title": "Middle node",
+      "type": "1",
+      "description": "Depends on root",
+      "status": "1",
+      "radius": 50,
+      "top": 150,
+      "left": 100
+    },
+    {
+      "id": "top",
+      "title": "Top node",
+      "type": "1",
+      "description": "Depends on root and middle",
+      "status": "1",
+      "radius": 50,
+      "top": 300,
+      "left": 100
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "middle",
+      "to": "root"
+    },
+    {
+      "from": "top",
+      "to": "root"
+    },
+    {
+      "from": "top",
+      "to": "middle"
+    }
+  ]
+}

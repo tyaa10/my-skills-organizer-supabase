@@ -1,0 +1,23 @@
+{
+  "title": "Minimal Template",
+  "description": "Minimal valid template fixture with two nodes",
+  "nodes": [
+    {
+      "id": "node_1",
+      "title": "First node"
+    },
+    {
+      "id": "node_2",
+      "title": "Second node",
+      "type": "2",
+      "description": "Explicit fields",
+      "access": false,
+      "status": "2",
+      "dependenciesSatisfied": false,
+      "radius": 70,
+      "top": 120,
+      "left": 40
+    }
+  ],
+  "dependencies": []
+}

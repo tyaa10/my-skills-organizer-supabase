@@ -1,0 +1,10 @@
+{
+  "description": "Valid JSON but title is missing",
+  "nodes": [
+    {
+      "id": "node_1",
+      "title": "First node"
+    }
+  ],
+  "dependencies": []
+}
