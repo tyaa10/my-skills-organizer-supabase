@@ -36,9 +36,15 @@ default_pool_size = 20
 max_client_conn = 100
 
 [realtime]
-enabled = true
+enabled = false
 # Bind realtime via either IPv4 or IPv6. (default: IPv6)
 # ip_version = "IPv6"
+
+# Local test stack optimisation: analytics is not used by the app/tests and is
+# disabled to stay within the laptop RAM budget (CLI 2.70.5 has no imgproxy/vector
+# top-level service; storage.vector/analytics are disabled below).
+[analytics]
+enabled = false
 
 [studio]
 enabled = true
@@ -61,6 +67,13 @@ port = 54324
 enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
+
+# Disabled to save RAM: S3 analytics and vector storage are unused.
+[storage.analytics]
+enabled = false
+
+[storage.vector]
+enabled = false
 
 [auth]
 enabled = true
@@ -190,7 +203,7 @@ redirect_uri = ""
 url = ""
 
 [auth.external.google]
-enabled = true
+enabled = false
 client_id = ""
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
 # Overrides the default auth redirectUrl.

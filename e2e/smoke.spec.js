@@ -1,12 +1,12 @@
 const { test, expect } = require('@playwright/test')
-const { loadEnv } = require('./support/env')
+const { getE2EConfig } = require('./support/env')
 
-const env = loadEnv()
-const EMAIL = env.E2E_EMAIL || ''
-const PASSWORD = env.E2E_PASSWORD || ''
-const BASE_URL = env.E2E_BASE_URL || 'http://localhost:3000'
-const PROXY_URL = `http://127.0.0.1:${env.E2E_PROXY_PORT || 54321}`
-const ANON_KEY = env.VITE_SUPABASE_ANON_KEY || ''
+const config = getE2EConfig()
+const EMAIL = config.email
+const PASSWORD = config.password
+const BASE_URL = config.baseURL
+const SUPABASE_URL = config.browserSupabaseUrl
+const ANON_KEY = config.anonKey
 
 async function waitForAppReady (page) {
   await page.waitForFunction(() => {
@@ -67,14 +67,14 @@ async function dismissCanvasTourIfVisible (page) {
 
 async function deleteNodeViaRest (page, nodeId) {
   try {
-    await page.evaluate(async ({ proxyUrl, anonKey, nodeId }) => {
+    await page.evaluate(async ({ supabaseUrl, anonKey, nodeId }) => {
       const keyName = Object.keys(window.localStorage).find(k => /^sb-.*-auth-token$/.test(k))
       if (!keyName) throw new Error('Supabase auth token not found in localStorage')
       const stored = JSON.parse(window.localStorage.getItem(keyName))
       const session = Array.isArray(stored) ? stored[0] : stored
       const token = session && session.access_token
       if (!token) throw new Error('Supabase access_token not found')
-      const res = await fetch(`${proxyUrl}/rest/v1/nodes?id=eq.${encodeURIComponent(nodeId)}`, {
+      const res = await fetch(`${supabaseUrl}/rest/v1/nodes?id=eq.${encodeURIComponent(nodeId)}`, {
         method: 'DELETE',
         headers: {
           apikey: anonKey,
@@ -82,17 +82,14 @@ async function deleteNodeViaRest (page, nodeId) {
         }
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    }, { proxyUrl: PROXY_URL, anonKey: ANON_KEY, nodeId })
+    }, { supabaseUrl: SUPABASE_URL, anonKey: ANON_KEY, nodeId })
   } catch (error) {
     console.warn(`[e2e] cleanup of node ${nodeId} failed: ${error.message}`)
   }
 }
 
-test('smoke: sign in -> create tree -> add node -> node is visible on canvas', async ({ page, context }) => {
-  test.skip(!EMAIL || !PASSWORD,
-    'E2E_EMAIL / E2E_PASSWORD are not configured (add tests/.env.test or env vars)')
-
-  const title = `E2E smoke ${Date.now()}`
+async function runSmoke (page, context, label) {
+  const title = `E2E smoke ${label} ${Date.now()}`
   const description = 'Smoke test node created by Playwright e2e'
   let createdNodeId = null
 
@@ -152,7 +149,7 @@ test('smoke: sign in -> create tree -> add node -> node is visible on canvas', a
     expect(titleObject.id).toBe(`${createdNodeId}_title`)
     expect(state.objects.some(o => o.type === 'circle' && o.id === createdNodeId)).toBe(true)
 
-    // Persisted in the remote dev DB: reload and expect the node back on canvas.
+    // Persisted in the backend: reload and expect the node back on canvas.
     await page.reload({ waitUntil: 'domcontentloaded' })
     await waitForAppReady(page)
     await dismissCanvasTourIfVisible(page)
@@ -165,4 +162,18 @@ test('smoke: sign in -> create tree -> add node -> node is visible on canvas', a
       await deleteNodeViaRest(page, createdNodeId)
     }
   }
+}
+
+test('smoke (local L1): sign in -> create tree -> add node -> node is visible on canvas', async ({ page, context }) => {
+  test.skip(config.target !== 'local', 'L1 local smoke runs only with E2E_TARGET=local')
+  test.skip(!EMAIL || !PASSWORD,
+    'Local seed credentials are not configured (add tests/.env.localtest)')
+  await runSmoke(page, context, 'local')
+})
+
+test('@prod-only smoke (remote dev): sign in -> create tree -> add node -> node is visible on canvas', async ({ page, context }) => {
+  test.skip(config.target !== 'prod', 'L2 prod-only smoke runs only with E2E_TARGET=prod + RUN_PROD_E2E=1')
+  test.skip(!EMAIL || !PASSWORD,
+    'Prod e2e credentials are not configured (add tests/.env.test or env vars)')
+  await runSmoke(page, context, 'prod')
 })

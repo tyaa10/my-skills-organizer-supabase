@@ -1,56 +1,68 @@
 const { defineConfig } = require('@playwright/test')
 const path = require('path')
-const { ROOT, loadEnv } = require('./e2e/support/env')
+const { ROOT, getE2EConfig, isLocalUrl } = require('./e2e/support/env')
 
-const env = loadEnv()
-const proxyPort = Number(env.E2E_PROXY_PORT || 54321)
-const proxyUrl = `http://127.0.0.1:${proxyPort}`
-const baseURL = env.E2E_BASE_URL || 'http://localhost:3000'
-const upstreamUrl = env.E2E_SUPABASE_URL || env.VITE_SUPABASE_URL || ''
-const anonKey = env.VITE_SUPABASE_ANON_KEY || ''
-const useLocalStack = /^https?:\/\/(localhost|127\.0\.0\.1):3000\/?$/.test(baseURL)
-
-if (useLocalStack && (!upstreamUrl || !anonKey)) {
-  throw new Error(
-    'Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. ' +
-    'Put them into .env (local) or provide as environment variables (CI).'
-  )
-}
+const config = getE2EConfig()
+const baseURL = config.baseURL
 
 const stringEnv = Object.fromEntries(
-  Object.entries(env).filter(([, value]) => typeof value === 'string')
+  Object.entries(config.env).filter(([, value]) => typeof value === 'string')
 )
 
-const localWebServer = [
-  {
-    name: 'supabase-proxy',
-    command: 'node e2e/support/supabase-proxy.mjs',
-    url: `${proxyUrl}/health`,
-    cwd: ROOT,
-    reuseExistingServer: false,
-    timeout: 30000,
-    env: {
-      ...stringEnv,
-      E2E_SUPABASE_URL: upstreamUrl,
-      E2E_PROXY_PORT: String(proxyPort)
+function webServerEnv (overrides) {
+  return { ...stringEnv, ...overrides }
+}
+
+let webServer
+if (config.target === 'local') {
+  webServer = [
+    {
+      name: 'vite-local',
+      command: 'npm run dev:local',
+      url: baseURL,
+      cwd: ROOT,
+      reuseExistingServer: false,
+      timeout: 120000,
+      env: webServerEnv({
+        VITE_SUPABASE_URL: config.supabaseUrl,
+        VITE_SUPABASE_ANON_KEY: config.anonKey,
+        E2E_TARGET: 'local'
+      })
     }
-  },
-  {
-    name: 'vite',
-    command: 'npm run dev',
-    url: baseURL,
-    cwd: ROOT,
-    reuseExistingServer: false,
-    timeout: 120000,
-    env: {
-      ...stringEnv,
-      // Browser talks to the localhost proxy; the proxy opens fresh upstream
-      // connections to the real remote dev Supabase project.
-      VITE_SUPABASE_URL: proxyUrl,
-      VITE_SUPABASE_ANON_KEY: anonKey
+  ]
+} else if (isLocalUrl(baseURL)) {
+  // S3 prod flow: browser -> localhost proxy (fresh upstream connections) ->
+  // remote dev Supabase. Explicit E2E_TARGET=prod + RUN_PROD_E2E=1 only.
+  const proxyUrl = `http://127.0.0.1:${config.proxyPort}`
+  webServer = [
+    {
+      name: 'supabase-proxy',
+      command: 'node e2e/support/supabase-proxy.mjs',
+      url: `${proxyUrl}/health`,
+      cwd: ROOT,
+      reuseExistingServer: false,
+      timeout: 30000,
+      env: webServerEnv({
+        E2E_SUPABASE_URL: config.supabaseUrl,
+        E2E_PROXY_PORT: String(config.proxyPort)
+      })
+    },
+    {
+      name: 'vite',
+      command: 'npm run dev',
+      url: baseURL,
+      cwd: ROOT,
+      reuseExistingServer: false,
+      timeout: 120000,
+      env: webServerEnv({
+        VITE_SUPABASE_URL: proxyUrl,
+        VITE_SUPABASE_ANON_KEY: config.anonKey,
+        E2E_TARGET: 'prod',
+        RUN_PROD_E2E: '1'
+      })
     }
-  }
-]
+  ]
+}
 
 module.exports = defineConfig({
   testDir: path.join(ROOT, 'e2e'),
@@ -73,7 +85,7 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure'
   },
-  webServer: useLocalStack ? localWebServer : undefined,
+  webServer,
   projects: [
     {
       name: 'chromium',
