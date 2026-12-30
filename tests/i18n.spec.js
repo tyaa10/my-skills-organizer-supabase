@@ -41,13 +41,11 @@ describe('i18n locale files (pure JSON, no Vue)', () => {
   })
 })
 
-// KNOWN DEFECT (фикс в S5): lang.js passes import namespace instead of .default.
-// setLocale does `import(`../lang/${payload}.json`).then(msgs => i18n.setLocaleMessage(payload, msgs))`.
-// The resolved dynamic-import namespace has the full locale under `.default`, while
-// `video-tutorial-button` (not a valid JS identifier) is not a named export, so after
-// switching locale the key disappears and $t returns the raw key string.
-describe('store/lang.js: setLocale mutation (characterization)', () => {
-  it('KNOWN DEFECT (фикс в S5): lang.js passes import namespace instead of .default', async () => {
+// Fixed in S5: setLocale passes the resolved locale object (`.default`) to
+// i18n.setLocaleMessage, so keys such as `video-tutorial-button` resolve after
+// switching locale instead of returning the raw key string.
+describe('store/lang.js: setLocale mutation', () => {
+  it('passes the locale messages object so video-tutorial-button keys resolve after switching locale', async () => {
     const { i18n } = await import('@/plugins/i18n')
     const { default: lang } = await import('@/store/lang')
 
@@ -60,20 +58,20 @@ describe('store/lang.js: setLocale mutation (characterization)', () => {
     lang.mutations.setLocale(state, 'ru')
     await waitFor(() => i18n.locale === 'ru')
 
-    // Defective shape: namespace object with `default`, not flattened locale keys.
-    expect(i18n.messages.ru).toHaveProperty('default')
-    expect(i18n.messages.ru).not.toHaveProperty('video-tutorial-button')
-    expect(i18n.messages.ru.default['video-tutorial-button']).toEqual(ru['video-tutorial-button'])
-    expect(i18n.t('video-tutorial-button.url')).toBe('video-tutorial-button.url')
+    // Fixed shape: flattened locale keys, no namespace wrapper under `default`.
+    expect(i18n.messages.ru).not.toHaveProperty('default')
+    expect(i18n.messages.ru['video-tutorial-button']).toEqual(ru['video-tutorial-button'])
+    expect(i18n.t('video-tutorial-button.url')).toBe(ru['video-tutorial-button'].url)
+    expect(i18n.t('video-tutorial-button.inner-text')).toBe(ru['video-tutorial-button']['inner-text'])
     expect(state.locale).toBe('ru')
 
-    // Switching back to English also installs the namespace, so en loses the key too.
+    // Switching back to English keeps the keys resolvable as well.
     lang.mutations.setLocale(state, 'en')
     await waitFor(() => i18n.locale === 'en')
 
-    expect(i18n.messages.en).toHaveProperty('default')
-    expect(i18n.messages.en).not.toHaveProperty('video-tutorial-button')
-    expect(i18n.messages.en.default['video-tutorial-button']).toEqual(en['video-tutorial-button'])
-    expect(i18n.t('video-tutorial-button.url')).toBe('video-tutorial-button.url')
+    expect(i18n.messages.en).not.toHaveProperty('default')
+    expect(i18n.messages.en['video-tutorial-button']).toEqual(en['video-tutorial-button'])
+    expect(i18n.t('video-tutorial-button.url')).toBe(en['video-tutorial-button'].url)
+    expect(i18n.t('video-tutorial-button.inner-text')).toBe(en['video-tutorial-button']['inner-text'])
   })
 })

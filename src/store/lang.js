@@ -10,7 +10,7 @@ export default {
     setLocale (state, payload) {
       import(`../lang/${payload}.json`)
         .then((msgs) => {
-          i18n.setLocaleMessage(payload, msgs)
+          i18n.setLocaleMessage(payload, msgs.default || msgs)
           i18n.locale = payload
           state.locale = payload
         })

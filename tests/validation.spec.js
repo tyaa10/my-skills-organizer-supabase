@@ -123,11 +123,9 @@ describe('Templates.vue: handleFileSelect (characterization)', () => {
     expect(ctx.parsedTemplateData).toBeNull()
   })
 
-  // KNOWN DEFECT (фикс в S5): validation errors masked as parse_error.
-  // handleFileSelect runs JSON.parse and validateTemplateData inside one try/catch,
-  // so a valid JSON without `title` gets the generic parse_error message instead of
-  // the specific missing_title message.
-  it('KNOWN DEFECT (фикс в S5): validation errors masked as parse_error', async () => {
+  // Fixed in S5: validation errors are no longer masked as parse_error.
+  // A valid JSON without `title` shows the specific missing_title message.
+  it('shows the specific missing_title validation error for invalid-missing-title.json', async () => {
     const ctx = createContext()
     const file = makeJsonFile(readFixtureRaw('invalid-missing-title.json'), 'invalid-missing-title.json')
 
@@ -137,8 +135,23 @@ describe('Templates.vue: handleFileSelect (characterization)', () => {
 
     const parseError = t('templates.dialogs.importFile.errors.parse_error')
     const missingTitle = t('templates.dialogs.importFile.errors.missing_title')
-    expect(ctx.fileError).toBe(parseError)
-    expect(ctx.fileError).not.toBe(missingTitle)
+    expect(missingTitle).toBe('Missing "title" field')
+    expect(ctx.fileError).toBe(missingTitle)
+    expect(ctx.fileError).not.toBe(parseError)
+    expect(ctx.parsedTemplateData).toBeNull()
+  })
+
+  it('shows other specific validation errors for valid JSON with schema violations', async () => {
+    const ctx = createContext()
+    const raw = JSON.stringify({ title: 'T', nodes: [{ id: 'a', title: 'A' }] })
+    const file = makeJsonFile(raw, 'missing-description.json')
+
+    Templates.methods.handleFileSelect.call(ctx, { target: { files: [file] } })
+
+    await waitFor(() => ctx.fileError !== null)
+
+    expect(ctx.fileError).toBe(t('templates.dialogs.importFile.errors.missing_description'))
+    expect(ctx.fileError).not.toBe(t('templates.dialogs.importFile.errors.parse_error'))
     expect(ctx.parsedTemplateData).toBeNull()
   })
 

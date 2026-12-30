@@ -1,6 +1,6 @@
 # TEST_MATRIX.md — матрица тестов MySkillsOrganizer
 
-Статус: обновлено в S4 (31.12.2026) по `SAFE_TESTING_DESIGN.md`.
+Статус: обновлено в S5 (31.12.2026) по `SAFE_TESTING_DESIGN.md`.
 Уровни: **L0** — unit/characterization (Vitest, моки, без сети); **L1** — integration/e2e против локального стека (`supabase start`, Playwright); **L2** — prod-only smoke (цель: → 0), только с явного разрешения человека (`E2E_TARGET=prod` + `RUN_PROD_E2E=1`).
 
 Технический guard: `e2e/support/env.js` при `E2E_TARGET=local` (режим по умолчанию) падает до старта тестов, если любой URL бэкенда/базы не `localhost`/`127.0.0.1`/`::1`; прод-цель невозможна без `E2E_TARGET=prod` и `RUN_PROD_E2E=1`. Guard покрыт L0-тестами `tests/envGuard.spec.js`.
@@ -26,11 +26,11 @@
 | 13 | `tests/validation.spec.js` | reports specific error messages for other schema violations | L0 | Валидация схемы |
 | 14 | `tests/validation.spec.js` | parses valid-minimal.json via FileReader and stores parsedTemplateData | L0 | SFC `Templates.vue` + jsdom FileReader, без сети |
 | 15 | `tests/validation.spec.js` | shows the generic JSON parsing error for invalid-broken.json without throwing | L0 | Обработка битого JSON |
-| 16 | `tests/validation.spec.js` | KNOWN DEFECT (фикс в S5): validation errors masked as parse_error | L0 | Characterization известного дефекта маскировки ошибок |
+| 16 | `tests/validation.spec.js` | shows the specific missing_title validation error for invalid-missing-title.json | L0 | S5: ошибки валидации не маскируются под parse_error; показывается специфичное сообщение |
 | 17 | `tests/validation.spec.js` | rejects a non-.json file before reading it | L0 | Клиентская проверка расширения |
 | 18 | `tests/i18n.spec.js` | en.json and ru.json have identical key sets (141 keys each) | L0 | Паритет локалей — чистый JSON |
 | 19 | `tests/i18n.spec.js` | every leaf value in both locale files is a non-empty string | L0 | Контракт i18n |
-| 20 | `tests/i18n.spec.js` | KNOWN DEFECT (фикс в S5): lang.js passes import namespace instead of .default | L0 | Characterization известного дефекта `store/lang.js` |
+| 20 | `tests/i18n.spec.js` | store/lang.js setLocale passes locale messages object (.default), video-tutorial-button keys resolve | L0 | S5: исправлен namespace-баг `store/lang.js`; проверка ru/en |
 | 21 | `tests/envGuard.spec.js` | recognizes localhost/127.0.0.1/::1 as local URLs | L0 | Чистый хелпер guard; S3.5 |
 | 22 | `tests/envGuard.spec.js` | defaults to local target when E2E_TARGET is not set | L0 | Безопасный дефолт e2e; S3.5 |
 | 23 | `tests/envGuard.spec.js` | local target fails fast on a remote VITE_SUPABASE_URL | L0 | Guard от записи на прод; S3.5 |
@@ -41,8 +41,9 @@
 | 28 | `tests/envGuard.spec.js` | prod target without RUN_PROD_E2E=1 is rejected (no accidental writes to prod) | L0 | Явный opt-in для прод-режима; S3.5 |
 | 29 | `tests/envGuard.spec.js` | prod target works only with explicit E2E_TARGET=prod and RUN_PROD_E2E=1 | L0 | Проверка прод-ветки конфига; S3.5 |
 | 30 | `tests/envGuard.spec.js` | local env file loading never merges remote .env values | L0 | Локальный режим не читает `.env` с удалёнными ключами; S3.5 |
+| 31 | `tests/validation.spec.js` | shows other specific validation errors for valid JSON with schema violations | L0 | S5: `handleFileSelect` показывает `missing_description` (и другие ошибки валидации), не `parse_error` |
 
-Итого L0: **30** (20 characterization из S2 + 10 guard из S3.5).
+Итого L0: **31** (21 characterization: 20 из S2, из них 2 обновлены и 1 добавлен в S5 + 10 guard из S3.5).
 
 ## L1 — integration / e2e против локального стека
 
@@ -90,7 +91,7 @@
 
 ## Сводка
 
-- L0: 30 тестов (Vitest, зелёные).
+- L0: 31 тест (Vitest, зелёные; S5).
 - L1: 5 тестов (Playwright против локального стека; зелёные в S4: 2 RLS + smoke + 2 tour, 16.1 с).
 - L2: 1 legacy-сценарий (`@prod-only`, не запускался в S3.5) + 3 плановых/ручных prod-only проверки с планом сведения к нулю.
 - Дефолт e2e изменён осознанно: `npm run test:e2e` = local; удалённый запуск — только `npm run test:e2e:prod` с `RUN_PROD_E2E=1` и разрешения человека.

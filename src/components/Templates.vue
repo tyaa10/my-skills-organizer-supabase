@@ -681,13 +681,21 @@ export default {
       this.selectedFile = file      
       const reader = new FileReader()
       reader.onload = (e) => {
+        let data
         try {
-          const data = JSON.parse(e.target.result)
-          this.validateTemplateData(data)
-          this.parsedTemplateData = data
+          data = JSON.parse(e.target.result)
         } catch (error) {
           console.error('❌ Parse error:', error)
           this.fileError = this.$t('templates.dialogs.importFile.errors.parse_error')
+          this.parsedTemplateData = null
+          return
+        }
+        try {
+          this.validateTemplateData(data)
+          this.parsedTemplateData = data
+        } catch (error) {
+          console.error('❌ Validation error:', error)
+          this.fileError = error.message || this.$t('templates.messages.error')
           this.parsedTemplateData = null
         }
       }
