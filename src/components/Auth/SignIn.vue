@@ -72,7 +72,14 @@ export default {
     async checkAndStartTour() {
       try {
         console.log('=== SIGNIN TOUR CHECK ===')
-        
+
+        // Тур входа показываем только аутентифицированному пользователю
+        const { data: { user } } = await supabase.auth.getUser()
+        if (!user) {
+          console.log('⏩ Skipping signin tour - no authenticated user')
+          return
+        }
+
         await tourManager.testConnection()
         
         const tourCompleted = await tourManager.isTourCompleted('signin')
@@ -95,6 +102,7 @@ export default {
       try {
         console.log('=== SIGNIN TOUR COMPLETED ===')
         if (this.$tours['signin'].isLast) {
+          this.$cookies.set('vtour_signin_finished', true)
           console.log('🏁 Signin tour finished, saving to DB...')
           const success = await tourManager.markTourCompleted('signin')
           if (success) {
@@ -185,12 +193,6 @@ export default {
       } catch (error) {
         this.error = error.message
         this.loading = false
-      }
-    },
-    
-    StopCallback () {
-      if (this.$tours['signin'].isLast) {
-        this.$cookies.set('vtour_signin_finished', true)
       }
     }
   }

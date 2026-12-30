@@ -83,7 +83,7 @@
     "vtour": {
       "start_planning": "Start planning a new aim",
       "enter_name": "Enter goal name",
-      "improve_ads_service": "Tick to improve contextual Ads service"
+      "improve_ads_service": "Tick Public to open the aim for data collection systems"
     },
     "dep_creation": {
       "select_parent_node": "Select parent node"

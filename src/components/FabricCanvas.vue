@@ -156,7 +156,8 @@ export default {
       selectedNodeDepsSatisfied: false, // Удовлетворены ли все зависиомсти выделенного узла
       canvasTourCallbacks: {
         onPreviousStep: this.previousStepCallback,
-        onNextStep: this.nextStepCallback
+        onNextStep: this.nextStepCallback,
+        onStop: this.stopCallback
       },
       lastMouseEvent: null
     }
@@ -221,7 +222,11 @@ export default {
       return [
         {
           target: '.fab', // We're using document.querySelector() under the hood
-          content: this.$t('fabric_canvas.vtour.start_planning')
+          content: this.$t('fabric_canvas.vtour.start_planning'),
+          params: {
+            // align the tooltip to the right so it stays inside the viewport
+            placement: 'top-end'
+          }
         },
         {
           target: '.form-item > #titleInput',
@@ -348,16 +353,34 @@ export default {
       // Переключение флага режима формы редактирования данных узла в состояние создания нового узла
       this.formMode = 'create'
       // Установка обработчика завершения перехода левой панели в открытое состояние
-      document.querySelector('.sidebar').addEventListener('transitionend', this.onShowSidebarEnd, false)
+      // (только если тур ждёт первого шага - открытия панели)
+      const sidebar = document.querySelector('.sidebar')
+      if (this.$tours['canvas'] && this.$tours['canvas'].currentStep === 0) {
+        sidebar.addEventListener('transitionend', this.onShowSidebarEnd, false)
+      }
       // Вызов отображения боковой панели с формой редактирования данных узла
       showSidebar()
     },
     // Обработчик завершения перехода левой панели в открытое состояние
     onShowSidebarEnd () {
-      // console.log('onShowSidebarEnd')
-      this.$tours['canvas'].nextStep()
       // Удаление обработчика завершения перехода левой панели в открытое состояние
       document.querySelector('.sidebar').removeEventListener('transitionend', this.onShowSidebarEnd, false)
+      const tour = this.$tours['canvas']
+      // Переход к шагу 2 только один раз и только если тур всё ещё на шаге 1
+      if (tour && tour.currentStep === 0) {
+        tour.nextStep()
+      }
+    },
+    // Открыть боковую панель для шага 2 тура без анимации, чтобы подсказка
+    // позиционировалась по финальному положению поля ввода
+    openSidebarForTour () {
+      this.resetForm()
+      this.formMode = 'create'
+      const sidebar = document.querySelector('.sidebar')
+      showSidebar()
+      sidebar.style.transition = 'none'
+      void sidebar.offsetWidth
+      sidebar.style.transition = ''
     },
     // Метод обработки перетаскивания узла по области рисования
     nodeMoving (ev) {
@@ -923,15 +946,20 @@ export default {
     },
     nextStepCallback(currentStep) {
       console.log('▶️ Next step:', currentStep)
-      
-      // ЕСЛИ ЭТО ПОСЛЕДНИЙ ШАГ - сохраняем завершение тура
-      if (currentStep === this.steps.length - 1) {
-        console.log('🎯 Last step reached via Next button - completing tour')
-        this.completeTour()
+      // Шаг 2 нацелен на #titleInput внутри боковой панели - открываем её заранее
+      if (currentStep === 0) {
+        this.openSidebarForTour()
       }
     },
     previousStepCallback(currentStep) {
       console.log('◀️ Previous step:', currentStep)
+    },
+    stopCallback() {
+      const tour = this.$tours['canvas']
+      // Завершение (Finish) на последнем шаге сохраняем; ранний Skip - нет
+      if (tour && tour.isLast) {
+        this.completeTour()
+      }
     },
     async completeTour() {
       try {
