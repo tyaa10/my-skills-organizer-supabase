@@ -88,6 +88,65 @@ async function deleteNodeViaRest (page, nodeId) {
   }
 }
 
+async function deleteNodeViaRestStrict (page, nodeId) {
+  await page.evaluate(async ({ supabaseUrl, anonKey, nodeId }) => {
+    const keyName = Object.keys(window.localStorage).find(k => /^sb-.*-auth-token$/.test(k))
+    if (!keyName) throw new Error('Supabase auth token not found in localStorage')
+    const stored = JSON.parse(window.localStorage.getItem(keyName))
+    const session = Array.isArray(stored) ? stored[0] : stored
+    const token = session && session.access_token
+    if (!token) throw new Error('Supabase access_token not found')
+    const res = await fetch(`${supabaseUrl}/rest/v1/nodes?id=eq.${encodeURIComponent(nodeId)}`, {
+      method: 'DELETE',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token}`
+      }
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  }, { supabaseUrl: SUPABASE_URL, anonKey: ANON_KEY, nodeId })
+}
+
+async function nodeExistsViaRest (page, nodeId) {
+  return page.evaluate(async ({ supabaseUrl, anonKey, nodeId }) => {
+    const keyName = Object.keys(window.localStorage).find(k => /^sb-.*-auth-token$/.test(k))
+    if (!keyName) throw new Error('Supabase auth token not found in localStorage')
+    const stored = JSON.parse(window.localStorage.getItem(keyName))
+    const session = Array.isArray(stored) ? stored[0] : stored
+    const token = session && session.access_token
+    if (!token) throw new Error('Supabase access_token not found')
+    const res = await fetch(`${supabaseUrl}/rest/v1/nodes?id=eq.${encodeURIComponent(nodeId)}&select=id`, {
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${token}`
+      }
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const rows = await res.json()
+    return Array.isArray(rows) && rows.length > 0
+  }, { supabaseUrl: SUPABASE_URL, anonKey: ANON_KEY, nodeId })
+}
+
+// Prod cleanup must be verified: DELETE -> GET (node must be gone), one retry
+// DELETE+GET, and if the node still exists fail with its UUID for manual cleanup.
+async function cleanupProdNodeOrFail (page, nodeId) {
+  let lastError = null
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await deleteNodeViaRestStrict(page, nodeId)
+      const stillExists = await nodeExistsViaRest(page, nodeId)
+      if (!stillExists) return
+      lastError = new Error(`node ${nodeId} still exists after DELETE attempt ${attempt}`)
+    } catch (error) {
+      lastError = error
+    }
+  }
+  throw new Error(
+    `[e2e] PROD CLEANUP FAILED: node ${nodeId} still exists after 2 DELETE+GET attempts ` +
+    `(${lastError ? lastError.message : 'unknown error'}). Remove it manually by UUID: ${nodeId}`
+  )
+}
+
 async function runSmoke (page, context, label) {
   const title = `E2E smoke ${label} ${Date.now()}`
   const description = 'Smoke test node created by Playwright e2e'
@@ -159,7 +218,11 @@ async function runSmoke (page, context, label) {
     ).toBe(true)
   } finally {
     if (createdNodeId) {
-      await deleteNodeViaRest(page, createdNodeId)
+      if (label === 'prod') {
+        await cleanupProdNodeOrFail(page, createdNodeId)
+      } else {
+        await deleteNodeViaRest(page, createdNodeId)
+      }
     }
   }
 }
