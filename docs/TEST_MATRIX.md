@@ -1,6 +1,6 @@
 # TEST_MATRIX.md — матрица тестов MySkillsOrganizer
 
-Статус: обновлено в S3.5 (30.12.2026) по `SAFE_TESTING_DESIGN.md`.
+Статус: обновлено в S3.7 (31.12.2026) по `SAFE_TESTING_DESIGN.md`.
 Уровни: **L0** — unit/characterization (Vitest, моки, без сети); **L1** — integration/e2e против локального стека (`supabase start`, Playwright); **L2** — prod-only smoke (цель: → 0), только с явного разрешения человека (`E2E_TARGET=prod` + `RUN_PROD_E2E=1`).
 
 Технический guard: `e2e/support/env.js` при `E2E_TARGET=local` (режим по умолчанию) падает до старта тестов, если любой URL бэкенда/базы не `localhost`/`127.0.0.1`/`::1`; прод-цель невозможна без `E2E_TARGET=prod` и `RUN_PROD_E2E=1`. Guard покрыт L0-тестами `tests/envGuard.spec.js`.
@@ -48,9 +48,16 @@
 
 Среда для всех: локальный Supabase (`supabase start`, облегчённый `supabase/config.toml`, `supabase db reset` с baseline+seed), локальный Vite (`npm run dev:local`), Playwright Chromium headless, 1 worker. Запуск: `npm run test:e2e:local` (или `npm run test:e2e` — теперь по умолчанию тоже local). Прокси `e2e/support/supabase-proxy.mjs` в L1 не используется.
 
+### Запуск L1 на новой машине
+1. `supabase start` — поднять локальный стек (Docker, облегчённый `supabase/config.toml`).
+2. `supabase db reset` — применить baseline+seed (2 локальных пользователя + чужой публичный шаблон) с нуля.
+3. `cp tests/.env.localtest.example tests/.env.localtest` — создать gitignored файл локальных кредов (значения фиктивные, из `supabase/seed.sql` и `.env.localtest`; локальный `service_role` в example не включён — при необходимости взять из `supabase status -o env` и не коммитить).
+4. `npm run test:e2e:local` — ожидается 3 passed; cleanup smoke проверяет удаление узла (GET) и падает с UUID при осиротевшем узле.
+5. `supabase stop` — остановить стек после прогона.
+
 | # | Файл | Тест | Уровень | Обоснование |
 |---|------|------|---------|-------------|
-| 1 | `e2e/smoke.spec.js` | smoke (local L1): sign in -> create tree -> add node -> node is visible on canvas | L1 | Перенесённый smoke S3: вход локальным seed-пользователем, POST `/rest/v1/nodes` 201, Fabric canvas, reload, cleanup DELETE; проверяется дважды подряд |
+| 1 | `e2e/smoke.spec.js` | smoke (local L1): sign in -> create tree -> add node -> node is visible on canvas | L1 | Перенесённый smoke S3: вход локальным seed-пользователем, POST `/rest/v1/nodes` 201, Fabric canvas, reload, cleanup DELETE + проверочный GET (fail с UUID, если узел остался); проверяется дважды подряд |
 | 2 | `e2e/rls.spec.js` | RLS: foreign public template is visible to anonymous and another user | L1 | Контракт RLS на seed-данных второго пользователя: публичный шаблон и его узел читаются анонимно и другим пользователем |
 | 3 | `e2e/rls.spec.js` | RLS: foreign public template cannot be updated or deleted by another user | L1 | Контракт RLS: PATCH/DELETE чужого шаблона и узла не меняют строки (0 rows), данные остаются нетронутыми |
 

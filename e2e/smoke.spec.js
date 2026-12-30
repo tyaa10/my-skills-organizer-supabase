@@ -222,6 +222,21 @@ async function runSmoke (page, context, label) {
         await cleanupProdNodeOrFail(page, createdNodeId)
       } else {
         await deleteNodeViaRest(page, createdNodeId)
+        let stillExists = false
+        try {
+          stillExists = await nodeExistsViaRest(page, createdNodeId)
+        } catch (error) {
+          throw new Error(
+            `[e2e] LOCAL CLEANUP VERIFICATION FAILED: could not check node ${createdNodeId} ` +
+            `(${error.message}). Orphan node UUID: ${createdNodeId}`
+          )
+        }
+        if (stillExists) {
+          throw new Error(
+            `[e2e] LOCAL CLEANUP FAILED: node ${createdNodeId} still exists after DELETE. ` +
+            `Orphan node UUID: ${createdNodeId} (run \`supabase db reset\` to clean the local stack)`
+          )
+        }
       }
     }
   }
