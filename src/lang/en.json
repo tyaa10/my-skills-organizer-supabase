@@ -104,6 +104,7 @@
       "add": "add",
       "import": "import by ID",
       "import_file": "import from file",
+      "export_file": "export to file",
       "edit": "edit",
       "delete": "delete",
       "use": "use"

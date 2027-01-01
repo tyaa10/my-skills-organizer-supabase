@@ -337,6 +337,47 @@ export default ({
         commit('setError', error.message)
         throw error
       }
+    },
+
+    async exportTemplateToJson ({ getters }) {
+      const templateId = getters.currentTemplateId
+      if (!templateId) {
+        throw new Error('No template selected for export')
+      }
+
+      const template = getters.temps.find(temp => temp.id === templateId)
+      if (!template) {
+        throw new Error('Current template not found')
+      }
+
+      const nodes = (getters.templateElems || []).map(node => ({
+        id: node.id,
+        title: node.title,
+        type: node.type,
+        description: node.description,
+        access: node.access,
+        status: node.status,
+        dependenciesSatisfied: node.dependenciesSatisfied,
+        radius: node.radius,
+        top: node.top,
+        left: node.left
+      }))
+
+      if (nodes.length === 0) {
+        throw new Error('No nodes to export')
+      }
+
+      const nodeIds = new Set(nodes.map(node => node.id))
+      const dependencies = (getters.templateDeps || [])
+        .filter(dep => nodeIds.has(dep.fromNodeId) && nodeIds.has(dep.toNodeId))
+        .map(dep => ({ from: dep.fromNodeId, to: dep.toNodeId }))
+
+      return {
+        title: template.title,
+        description: template.description,
+        nodes,
+        dependencies
+      }
     }
   },
   getters: {

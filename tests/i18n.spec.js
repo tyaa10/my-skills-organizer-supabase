@@ -17,12 +17,12 @@ const en = readLang('en')
 const ru = readLang('ru')
 
 describe('i18n locale files (pure JSON, no Vue)', () => {
-  it('en.json and ru.json have identical key sets (141 keys each)', () => {
+  it('en.json and ru.json have identical key sets (142 keys each)', () => {
     const enKeys = flattenKeys(en).sort()
     const ruKeys = flattenKeys(ru).sort()
 
-    expect(enKeys).toHaveLength(141)
-    expect(ruKeys).toHaveLength(141)
+    expect(enKeys).toHaveLength(142)
+    expect(ruKeys).toHaveLength(142)
     expect(ruKeys).toEqual(enKeys)
     expect(enKeys).toContain('video-tutorial-button.url')
     expect(enKeys).toContain('video-tutorial-button.inner-text')
@@ -32,7 +32,7 @@ describe('i18n locale files (pure JSON, no Vue)', () => {
   it('every leaf value in both locale files is a non-empty string', () => {
     for (const [locale, data] of [['en', en], ['ru', ru]]) {
       const entries = flattenEntries(data)
-      expect(entries, locale).toHaveLength(141)
+      expect(entries, locale).toHaveLength(142)
       for (const [key, value] of entries) {
         expect(typeof value, `${locale}:${key}`).toBe('string')
         expect(value.trim().length, `${locale}:${key}`).toBeGreaterThan(0)

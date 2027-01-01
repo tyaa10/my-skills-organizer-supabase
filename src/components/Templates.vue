@@ -31,6 +31,8 @@
           font-awesome-icon(:icon="'file-import'")
         .button.button-default.templates-actions-button(@click='importTempFileClick' v-tooltip.top-center="$t('templates.action_icons.import_file')")
           font-awesome-icon(:icon="'upload'")
+        .button.button-default.templates-actions-button(v-if="checkTemplate" @click='exportTempClick' v-tooltip.top-center="$t('templates.action_icons.export_file')")
+          font-awesome-icon(:icon="'download'")
         .button.button-default.templates-actions-button(v-if="checkTemplate" @click='editTempClick' v-tooltip.top-center="$t('templates.action_icons.edit')")
           font-awesome-icon(:icon="'edit'")
         .button.button-default.templates-actions-button(v-if="checkTemplate" @click='delTempClick' v-tooltip.top-center="$t('templates.action_icons.delete')")
@@ -750,6 +752,29 @@ export default {
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
       return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
     },
+    async exportTempClick () {
+      try {
+        const data = await this.$store.dispatch('exportTemplateToJson')
+        const safeTitle = (data.title || 'template')
+          .replace(/[^a-zA-Z0-9_-]+/g, '_')
+          .replace(/^_+|_+$/g, '') || 'template'
+        this.downloadJsonFile(data, `${safeTitle}.json`)
+      } catch (error) {
+        this.$store.commit('setError', error.message)
+        showMessage('#errorMessage')
+      }
+    },
+    downloadJsonFile (data, filename) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    },
     downloadSampleFile () {
       const sample = {
         title: 'Sample Template',
@@ -793,15 +818,7 @@ export default {
         ]
       }
       
-      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'sample_template.json'
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      this.downloadJsonFile(sample, 'sample_template.json')
     }
   }
 }

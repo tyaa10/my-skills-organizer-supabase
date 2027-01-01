@@ -1,6 +1,6 @@
 # TEST_MATRIX.md — матрица тестов MySkillsOrganizer
 
-Статус: обновлено в S5-post (01.01.2027) по `SAFE_TESTING_DESIGN.md` (подготовка L0/L1 планов для S5.5 — экспорт JSON round-trip).
+Статус: обновлено в S5.5 (01.01.2027) по `SAFE_TESTING_DESIGN.md` (реализован экспорт JSON round-trip, добавлены 4 L0-теста в `tests/export.spec.js`).
 Уровни: **L0** — unit/characterization (Vitest, моки, без сети); **L1** — integration/e2e против локального стека (`supabase start`, Playwright); **L2** — prod-only smoke (цель: → 0), только с явного разрешения человека (`E2E_TARGET=prod` + `RUN_PROD_E2E=1`).
 
 Технический guard: `e2e/support/env.js` при `E2E_TARGET=local` (режим по умолчанию) падает до старта тестов, если любой URL бэкенда/базы не `localhost`/`127.0.0.1`/`::1`; прод-цель невозможна без `E2E_TARGET=prod` и `RUN_PROD_E2E=1`. Guard покрыт L0-тестами `tests/envGuard.spec.js`.
@@ -28,7 +28,7 @@
 | 15 | `tests/validation.spec.js` | shows the generic JSON parsing error for invalid-broken.json without throwing | L0 | Обработка битого JSON |
 | 16 | `tests/validation.spec.js` | shows the specific missing_title validation error for invalid-missing-title.json | L0 | S5: ошибки валидации не маскируются под parse_error; показывается специфичное сообщение |
 | 17 | `tests/validation.spec.js` | rejects a non-.json file before reading it | L0 | Клиентская проверка расширения |
-| 18 | `tests/i18n.spec.js` | en.json and ru.json have identical key sets (141 keys each) | L0 | Паритет локалей — чистый JSON |
+| 18 | `tests/i18n.spec.js` | en.json and ru.json have identical key sets (142 keys each) | L0 | Паритет локалей — чистый JSON; S5.5 добавил ключ `templates.action_icons.export_file` |
 | 19 | `tests/i18n.spec.js` | every leaf value in both locale files is a non-empty string | L0 | Контракт i18n |
 | 20 | `tests/i18n.spec.js` | store/lang.js setLocale passes locale messages object (.default), video-tutorial-button keys resolve | L0 | S5: исправлен namespace-баг `store/lang.js`; проверка ru/en |
 | 21 | `tests/envGuard.spec.js` | recognizes localhost/127.0.0.1/::1 as local URLs | L0 | Чистый хелпер guard; S3.5 |
@@ -42,14 +42,12 @@
 | 29 | `tests/envGuard.spec.js` | prod target works only with explicit E2E_TARGET=prod and RUN_PROD_E2E=1 | L0 | Проверка прод-ветки конфига; S3.5 |
 | 30 | `tests/envGuard.spec.js` | local env file loading never merges remote .env values | L0 | Локальный режим не читает `.env` с удалёнными ключами; S3.5 |
 | 31 | `tests/validation.spec.js` | shows other specific validation errors for valid JSON with schema violations | L0 | S5: `handleFileSelect` показывает `missing_description` (и другие ошибки валидации), не `parse_error` |
+| 32 | `tests/export.spec.js` | rejects export when no template is selected | L0 | S5.5: ошибка action `exportTemplateToJson` без выбранного шаблона, без сети |
+| 33 | `tests/export.spec.js` | exports valid-minimal.json as import-contract JSON that passes validateTemplateData | L0 | S5.5: экспорт после импорта в store; ключи контракта `{ title, description, nodes, dependencies }` и поля узла; повторная валидация импорта |
+| 34 | `tests/export.spec.js` | round-trips valid-with-dependencies.json: export -> validate -> re-import preserves nodes and deps | L0 | S5.5: полный round-trip с зависимостями: экспорт → `validateTemplateData` → повторный импорт сохраняет узлы и связи (from/to, UUID-идентификаторы) |
+| 35 | `tests/export.spec.js` | exports valid-50-nodes.json with all 50 nodes in import-contract shape | L0 | S5.5: golden-фикстура 50 узлов экспортируется целиком в форме контракта импорта |
 
-Итого L0: **31** (21 characterization: 20 из S2, из них 2 обновлены и 1 добавлен в S5 + 10 guard из S3.5).
-
-### Плановые L0 (S5.5 — экспорт JSON, ещё не реализованы)
-
-| Сценарий | Уровень | Среда | Обоснование |
-|---|---|---|---|
-| Экспорт дерева в JSON: round-trip экспорт → импорт (узлы, связи, локальные id) | L0 | Vitest, моки Supabase | Контракт формата импорта/экспорта; чистая логика без сети |
+Итого L0: **35** (31 из S5-post + 4 новых export round-trip из S5.5).
 
 ## L1 — integration / e2e против локального стека
 
@@ -77,7 +75,7 @@
 | Сценарий | Уровень | Среда | Обоснование |
 |---|---|---|---|
 | Импорт JSON через UI → шаблон в БД → применение | L1 | локальный стек + Playwright | Контракт импорта/шаблонов; RLS и Auth воспроизводятся локально |
-| Экспорт JSON → повторный импорт (round-trip) | L1 | локальный стек + Playwright | S5.5: после реализации экспорта дерева в JSON; проверка round-trip в браузере |
+| Экспорт JSON → повторный импорт (round-trip) | L1 | локальный стек + Playwright | S5.5: L0 round-trip реализован (`tests/export.spec.js`), L1-сценарий в браузере остаётся плановым на S6/далее |
 | Зависимости: создать/удалить узел не рвёт приложение | L1 | локальный стек + Playwright | Полностью локальный сценарий |
 | Переключение EN/RU не ломает канвас/тур | L1 | локальный стек + Playwright | i18n-контракт проверяется в браузере локально |
 
@@ -97,7 +95,7 @@
 
 ## Сводка
 
-- L0: 31 тест (Vitest, зелёные; S5).
-- L1: 5 тестов (Playwright против локального стека; зелёные в S4: 2 RLS + smoke + 2 tour, 16.1 с).
+- L0: 35 тестов (Vitest, зелёные; S5.5: 6 файлов, 35 passed, включая 4 round-trip теста экспорта).
+- L1: 5 тестов (Playwright против локального стека; зелёные в S5.5: 2 RLS + smoke + 2 tour).
 - L2: 1 legacy-сценарий (`@prod-only`, не запускался в S3.5) + 3 плановых/ручных prod-only проверки с планом сведения к нулю.
 - Дефолт e2e изменён осознанно: `npm run test:e2e` = local; удалённый запуск — только `npm run test:e2e:prod` с `RUN_PROD_E2E=1` и разрешения человека.
