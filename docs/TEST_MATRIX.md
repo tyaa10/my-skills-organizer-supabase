@@ -1,6 +1,6 @@
 # TEST_MATRIX.md — матрица тестов MySkillsOrganizer
 
-Статус: обновлено в S5 (31.12.2026) по `SAFE_TESTING_DESIGN.md`.
+Статус: обновлено в S5-post (01.01.2027) по `SAFE_TESTING_DESIGN.md` (подготовка L0/L1 планов для S5.5 — экспорт JSON round-trip).
 Уровни: **L0** — unit/characterization (Vitest, моки, без сети); **L1** — integration/e2e против локального стека (`supabase start`, Playwright); **L2** — prod-only smoke (цель: → 0), только с явного разрешения человека (`E2E_TARGET=prod` + `RUN_PROD_E2E=1`).
 
 Технический guard: `e2e/support/env.js` при `E2E_TARGET=local` (режим по умолчанию) падает до старта тестов, если любой URL бэкенда/базы не `localhost`/`127.0.0.1`/`::1`; прод-цель невозможна без `E2E_TARGET=prod` и `RUN_PROD_E2E=1`. Guard покрыт L0-тестами `tests/envGuard.spec.js`.
@@ -45,6 +45,12 @@
 
 Итого L0: **31** (21 characterization: 20 из S2, из них 2 обновлены и 1 добавлен в S5 + 10 guard из S3.5).
 
+### Плановые L0 (S5.5 — экспорт JSON, ещё не реализованы)
+
+| Сценарий | Уровень | Среда | Обоснование |
+|---|---|---|---|
+| Экспорт дерева в JSON: round-trip экспорт → импорт (узлы, связи, локальные id) | L0 | Vitest, моки Supabase | Контракт формата импорта/экспорта; чистая логика без сети |
+
 ## L1 — integration / e2e против локального стека
 
 Среда для всех: локальный Supabase (`supabase start`, облегчённый `supabase/config.toml`, `supabase db reset` с baseline+seed), локальный Vite (`npm run dev:local`), Playwright Chromium headless, 1 worker. Запуск: `npm run test:e2e:local` (или `npm run test:e2e` — теперь по умолчанию тоже local). Прокси `e2e/support/supabase-proxy.mjs` в L1 не используется.
@@ -71,7 +77,7 @@
 | Сценарий | Уровень | Среда | Обоснование |
 |---|---|---|---|
 | Импорт JSON через UI → шаблон в БД → применение | L1 | локальный стек + Playwright | Контракт импорта/шаблонов; RLS и Auth воспроизводятся локально |
-| Экспорт JSON → повторный импорт (round-trip) | L1 | локальный стек + Playwright | После реализации экспорта в S5 |
+| Экспорт JSON → повторный импорт (round-trip) | L1 | локальный стек + Playwright | S5.5: после реализации экспорта дерева в JSON; проверка round-trip в браузере |
 | Зависимости: создать/удалить узел не рвёт приложение | L1 | локальный стек + Playwright | Полностью локальный сценарий |
 | Переключение EN/RU не ломает канвас/тур | L1 | локальный стек + Playwright | i18n-контракт проверяется в браузере локально |
 
