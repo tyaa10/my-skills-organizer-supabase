@@ -1,6 +1,6 @@
 # TEST_MATRIX.md — матрица тестов MySkillsOrganizer
 
-Статус: обновлено в S5.5 (01.01.2027) по `SAFE_TESTING_DESIGN.md` (реализован экспорт JSON round-trip, добавлены 4 L0-теста в `tests/export.spec.js`).
+Статус: обновлено в S6 (01.01.2027): финальная регрессия перед демо подтверждена — L0 35/35, L1 5 passed (cleanup `nodes=0`), `npm run build` OK. В S5.5 реализован экспорт JSON round-trip и добавлены 4 L0-теста в `tests/export.spec.js`.
 Уровни: **L0** — unit/characterization (Vitest, моки, без сети); **L1** — integration/e2e против локального стека (`supabase start`, Playwright); **L2** — prod-only smoke (цель: → 0), только с явного разрешения человека (`E2E_TARGET=prod` + `RUN_PROD_E2E=1`).
 
 Технический guard: `e2e/support/env.js` при `E2E_TARGET=local` (режим по умолчанию) падает до старта тестов, если любой URL бэкенда/базы не `localhost`/`127.0.0.1`/`::1`; прод-цель невозможна без `E2E_TARGET=prod` и `RUN_PROD_E2E=1`. Guard покрыт L0-тестами `tests/envGuard.spec.js`.
